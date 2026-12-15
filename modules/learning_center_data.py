@@ -1,0 +1,865 @@
+"""Complete UNIT V Neural Networks Learning Center curriculum & MCQ quiz bank (all 15 topics)."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List
+
+
+UNIT_V_TOPICS: List[Dict[str, Any]] = [
+    {
+        "id": "perceptron",
+        "number": 1,
+        "title": "Perceptron",
+        "lab_page": "Perceptron & MLP Lab",
+        "definition": "A Perceptron is the simplest single-layer artificial neuron model for binary linear classification, proposed by Frank Rosenblatt (1957).",
+        "simple_explanation": "Think of a Perceptron as a weighted voting machine: it multiplies each input by an importance weight, adds a bias threshold, and fires 1 if the score is positive or 0 otherwise.",
+        "formula": r"\hat{y} = f(\mathbf{w}^T \mathbf{x} + b) = \begin{cases} 1 & \text{if } \sum_i w_i x_i + b \ge 0 \\ 0 & \text{otherwise} \end{cases}, \quad w_i \leftarrow w_i + \eta (y - \hat{y}) x_i",
+        "working_principle": "Computes a linear combination of inputs z = w·x + b, passes z through a Heaviside step activation, and adjusts weights proportionally to classification error.",
+        "steps": [
+            "Initialize weights w and bias b to small values or zeros.",
+            "For each training sample (x, y), compute net input z = w·x + b.",
+            "Apply step function: y_hat = 1 if z >= 0 else 0.",
+            "Compute error e = y - y_hat.",
+            "Update weights: w_new = w + lr * e * x, b_new = b + lr * e.",
+            "Repeat epochs until zero errors (if linearly separable) or max epochs reached.",
+        ],
+        "practical_example": "Classifying logic gates AND and OR (linearly separable) succeeds in <10 epochs, whereas XOR fails because no single straight line can separate (0,0),(1,1) from (0,1),(1,0).",
+        "advantages": [
+            "Mathematically guaranteed to converge on linearly separable datasets (Perceptron Convergence Theorem).",
+            "Extremely fast, lightweight, and easy to interpret weights.",
+        ],
+        "limitations": [
+            "Cannot solve non-linearly separable problems such as XOR.",
+            "Step function has zero derivative everywhere (except 0), preventing gradient-based deep training.",
+        ],
+        "exam_points": [
+            "Single-layer perceptron creates a linear hyperplane w·x + b = 0.",
+            "Minsky & Papert (1969) proved single perceptrons cannot solve XOR.",
+            "Perceptron learning rule is error-driven and uses the step function.",
+        ],
+        "quiz": [
+            {
+                "question": "Which logic gate CANNOT be solved by a single-layer Perceptron?",
+                "options": ["AND", "OR", "NAND", "XOR"],
+                "answer_index": 3,
+                "explanation": "XOR is not linearly separable; no single hyperplane separates its two classes.",
+            },
+            {
+                "question": "In the Perceptron update rule w <- w + lr * (y - y_hat) * x, when do weights remain unchanged?",
+                "options": ["When y == y_hat", "When x == 1", "When bias == 0", "At epoch 1"],
+                "answer_index": 0,
+                "explanation": "When the prediction y_hat matches the true label y, (y - y_hat) = 0 so no update occurs.",
+            },
+            {
+                "question": "What activation function does Rosenblatt's classic Perceptron use?",
+                "options": ["Softmax", "Heaviside Step Function", "GELU", "Swish"],
+                "answer_index": 1,
+                "explanation": "The classic Perceptron uses a hard threshold (Heaviside step) returning 0 or 1.",
+            },
+        ],
+    },
+    {
+        "id": "mlp",
+        "number": 2,
+        "title": "Multilayer Perceptron (MLP)",
+        "lab_page": "Perceptron & MLP Lab",
+        "definition": "A Multilayer Perceptron is a feedforward artificial neural network with one or more hidden layers of non-linearly activated neurons between input and output layers.",
+        "simple_explanation": "By stacking multiple layers of neurons with curved (non-linear) activation functions, an MLP bends decision boundaries so it can solve problems like XOR, spirals, and complex tabular classification.",
+        "formula": r"\mathbf{a}^{(l)} = \phi\left(\mathbf{W}^{(l)} \mathbf{a}^{(l-1)} + \mathbf{b}^{(l)}\right), \quad l = 1, \dots, L",
+        "working_principle": "Hidden layers transform raw inputs into progressively more separable latent representations; Universal Approximation Theorem shows a single sufficiently wide hidden layer can approximate any continuous function on a compact domain.",
+        "steps": [
+            "Feed input vector x = a^(0) into the first hidden layer.",
+            "Each hidden layer computes affine transform z^(l) = W^(l)a^(l-1) + b^(l) and non-linear activation a^(l).",
+            "Output layer produces class probabilities (Sigmoid/Softmax) or continuous prediction (Linear).",
+            "Train all layer weights end-to-end using loss + backpropagation + gradient descent.",
+        ],
+        "practical_example": "A 2-2-1 MLP with Tanh or ReLU hidden units learns two linear boundaries combined in the output layer to achieve 100% accuracy on XOR.",
+        "advantages": [
+            "Solves arbitrary non-linear classification and regression tasks.",
+            "Universal function approximator for tabular and structured feature vectors.",
+        ],
+        "limitations": [
+            "Does not exploit spatial/temporal locality (unlike CNNs/RNNs) and scales densely with input size.",
+            "Requires careful hyperparameter tuning and regularization to avoid overfitting.",
+        ],
+        "exam_points": [
+            "Non-linear hidden activations are mandatory; stacking linear layers collapses into a single linear transform.",
+            "Universal Approximation Theorem guarantees representational power (not automatic trainability).",
+            "Fully connected (dense) topology: every neuron in layer l connects to every neuron in l-1.",
+        ],
+        "quiz": [
+            {
+                "question": "What happens if all hidden layers in an MLP use linear (identity) activations?",
+                "options": [
+                    "It trains faster on XOR",
+                    "The entire network collapses into an equivalent single linear transformation",
+                    "Gradients always explode",
+                    "It becomes a CNN",
+                ],
+                "answer_index": 1,
+                "explanation": "A composition of linear functions is still linear, so it cannot learn non-linear boundaries.",
+            },
+            {
+                "question": "Minimum number of hidden layers needed by an MLP to solve the 2D XOR problem?",
+                "options": ["0", "1", "3", "5"],
+                "answer_index": 1,
+                "explanation": "One hidden layer with 2 non-linear neurons suffices to separate XOR.",
+            },
+            {
+                "question": "Which theorem states an MLP with one hidden layer can approximate any continuous function?",
+                "options": ["No Free Lunch Theorem", "Universal Approximation Theorem", "Bayes Theorem", "Central Limit Theorem"],
+                "answer_index": 1,
+                "explanation": "The Universal Approximation Theorem establishes representational capacity of single-hidden-layer MLPs.",
+            },
+        ],
+    },
+    {
+        "id": "activations",
+        "number": 3,
+        "title": "Activation Functions",
+        "lab_page": "Activation Function Lab",
+        "definition": "Activation functions are differentiable (or piecewise differentiable) non-linear mappings applied to a neuron's pre-activation z = w·x + b.",
+        "simple_explanation": "Without activation functions, a deep neural network is just stacked straight lines. Activations add curves and switches so networks can model complex real-world patterns.",
+        "formula": r"\sigma(z)=\frac{1}{1+e^{-z}}, \quad \tanh(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}, \quad \text{ReLU}(z)=\max(0,z), \quad \text{Softmax}(z_i)=\frac{e^{z_i}}{\sum_j e^{z_j}}",
+        "working_principle": "Controls output range, zero-centeredness, sparsity, and gradient magnitude during backpropagation via f'(z).",
+        "steps": [
+            "Compute weighted sum + bias: z = Wx + b.",
+            "Apply activation f(z) element-wise (or vector-wise for Softmax).",
+            "During backprop, multiply upstream gradient by local derivative f'(z).",
+        ],
+        "practical_example": "Use ReLU/Leaky ReLU in hidden layers, Sigmoid for binary outputs, Softmax for multiclass outputs, and Linear for regression.",
+        "advantages": [
+            "Enables non-linear decision boundaries.",
+            "Different activations tailor output ranges: (0,1), (-1,1), [0,∞), or probability simplex.",
+        ],
+        "limitations": [
+            "Sigmoid/Tanh suffer from saturation and vanishing gradients.",
+            "ReLU can suffer from dead neurons if inputs stay negative.",
+        ],
+        "exam_points": [
+            "Max derivative of Sigmoid is 0.25 (at z=0); max derivative of Tanh is 1.0 (at z=0).",
+            "Softmax outputs sum to 1.0 and represent categorical probabilities.",
+            "Tanh is zero-centered; Sigmoid is strictly positive (zig-zagging weight updates).",
+        ],
+        "quiz": [
+            {
+                "question": "What is the maximum value of the Sigmoid derivative σ'(z)?",
+                "options": ["1.0", "0.5", "0.25", "0.0"],
+                "answer_index": 2,
+                "explanation": "At z=0, σ(0)=0.5, so σ'(0) = 0.5 * (1 - 0.5) = 0.25.",
+            },
+            {
+                "question": "Which activation is standard for the output layer of a 5-class classifier?",
+                "options": ["ReLU", "Tanh", "Softmax", "Step"],
+                "answer_index": 2,
+                "explanation": "Softmax normalizes logits into a 5-element probability distribution summing to 1.",
+            },
+            {
+                "question": "Which activation outputs values in (-1, 1) and is zero-centered?",
+                "options": ["Sigmoid", "Tanh", "ReLU", "Softmax"],
+                "answer_index": 1,
+                "explanation": "Hyperbolic tangent maps R -> (-1, 1) centered at 0.",
+            },
+        ],
+    },
+    {
+        "id": "training",
+        "number": 4,
+        "title": "Network Training",
+        "lab_page": "Training, GD, SGD & Backprop Lab",
+        "definition": "Network training is the iterative optimization loop that minimizes a loss function over training data while monitoring generalization on validation data.",
+        "simple_explanation": "Training is a cycle of guessing (forward pass), measuring how wrong the guess was (loss), figuring out who to blame (backprop), and nudging weights to do better next time.",
+        "formula": r"\theta^* = \arg\min_{\theta} \frac{1}{N} \sum_{i=1}^{N} \mathcal{L}\big(f(x_i; \theta), y_i\big) + \Omega(\theta)",
+        "working_principle": "Data is split into Train, Validation, and Test sets. Training loss measures fit; validation loss detects overfitting and triggers early stopping.",
+        "steps": [
+            "Preprocess and split dataset into Train / Validation / Test sets.",
+            "Initialize weights (Xavier/Glorot for Sigmoid/Tanh, He/Kaiming for ReLU).",
+            "Run epochs: iterate over mini-batches, compute forward pass, loss, backward gradients, and weight updates.",
+            "Evaluate validation loss/metrics after each epoch to detect overfitting or trigger early stopping.",
+        ],
+        "practical_example": "If training loss keeps dropping from 0.40 to 0.02 while validation loss climbs from 0.35 to 0.78, the model is overfitting.",
+        "advantages": [
+            "Automated end-to-end representation learning from data.",
+            "Validation monitoring & early stopping prevent wasted compute and overfitting.",
+        ],
+        "limitations": [
+            "Non-convex loss landscapes contain saddle points and local minima.",
+            "Training quality depends strongly on data preprocessing, initialization, and learning rate.",
+        ],
+        "exam_points": [
+            "1 Epoch = one complete pass through the entire training dataset.",
+            "1 Iteration = one parameter update using a single mini-batch.",
+            "Never tune hyperparameters on the final held-out test set.",
+        ],
+        "quiz": [
+            {
+                "question": "If a dataset has 1000 samples and batch size is 100, how many iterations occur per epoch?",
+                "options": ["1", "10", "100", "1000"],
+                "answer_index": 1,
+                "explanation": "1000 / 100 = 10 mini-batch updates (iterations) per epoch.",
+            },
+            {
+                "question": "Training loss decreasing while validation loss steadily increases indicates:",
+                "options": ["Underfitting", "Overfitting", "Vanishing gradient", "Data leakage"],
+                "answer_index": 1,
+                "explanation": "Memorizing training noise causes training loss to fall while generalization degrades.",
+            },
+            {
+                "question": "Which weight initialization is recommended for ReLU networks?",
+                "options": ["Zero initialization", "He (Kaiming) initialization", "Constant 1.0", "Large Gaussian std=5"],
+                "answer_index": 1,
+                "explanation": "He initialization sets variance = 2 / fan_in to preserve activation variance through ReLU.",
+            },
+        ],
+    },
+    {
+        "id": "gradient_descent",
+        "number": 5,
+        "title": "Gradient Descent Optimization",
+        "lab_page": "Training, GD, SGD & Backprop Lab",
+        "definition": "Gradient Descent is a first-order iterative optimization algorithm that updates parameters in the opposite direction of the loss function's gradient.",
+        "simple_explanation": "Imagine walking down a foggy mountain: you feel the slope under your feet (gradient) and take a step downhill proportional to your learning rate.",
+        "formula": r"\theta_{t+1} = \theta_t - \eta \nabla_{\theta} \mathcal{J}(\theta_t)",
+        "working_principle": "Batch Gradient Descent computes the exact gradient over all N training samples before performing one parameter update.",
+        "steps": [
+            "Compute predictions for all N training samples.",
+            "Evaluate total loss J(θ) and exact gradient ∇J(θ).",
+            "Multiply gradient by learning rate η and subtract from θ.",
+            "Repeat until ||∇J(θ)|| is small or loss converges.",
+        ],
+        "practical_example": "With η=0.0001 training crawls slowly; with η=5.0 updates overshoot the valley and loss diverges.",
+        "advantages": [
+            "Smooth, deterministic, noise-free convergence path.",
+            "Guaranteed decrease in convex functions for sufficiently small learning rate.",
+        ],
+        "limitations": [
+            "Prohibitively slow and memory-heavy when N is millions of samples.",
+            "Can get stuck in shallow saddle points or local minima because there is zero gradient noise.",
+        ],
+        "exam_points": [
+            "Learning rate η controls step size; too small = slow, too large = divergence/oscillation.",
+            "Batch GD uses 100% of training samples per update.",
+            "Momentum and Adam accelerate GD across ravines and adaptive curvatures.",
+        ],
+        "quiz": [
+            {
+                "question": "Why do we subtract the gradient in θ <- θ - η * ∇J(θ)?",
+                "options": [
+                    "Gradient points in the direction of steepest ascent",
+                    "Gradient is always negative",
+                    "To maximize the loss",
+                    "To normalize weights",
+                ],
+                "answer_index": 0,
+                "explanation": "Since ∇J points uphill (steepest increase), -∇J points downhill to minimize loss.",
+            },
+            {
+                "question": "What typically happens if the learning rate η is set far too high?",
+                "options": [
+                    "Exact global minimum in 1 step",
+                    "Loss oscillates wildly or diverges to NaN",
+                    "Batch size automatically shrinks",
+                    "Zero overfitting",
+                ],
+                "answer_index": 1,
+                "explanation": "Oversized steps overshoot the minimum valley and increase loss exponentially.",
+            },
+            {
+                "question": "How many weight updates does Batch Gradient Descent perform per epoch?",
+                "options": ["N", "N / batch_size", "1", "2"],
+                "answer_index": 2,
+                "explanation": "Batch GD computes the gradient across all N samples and performs a single update per epoch.",
+            },
+        ],
+    },
+    {
+        "id": "sgd",
+        "number": 6,
+        "title": "Stochastic Gradient Descent (SGD)",
+        "lab_page": "Training, GD, SGD & Backprop Lab",
+        "definition": "Stochastic Gradient Descent updates parameters using the gradient estimated from a single random sample (pure SGD) or a small mini-batch (Mini-Batch SGD).",
+        "simple_explanation": "Instead of surveying the whole dataset before taking one step, SGD takes frequent quick steps using 1 sample or a small handful (mini-batch), reaching good solutions much faster.",
+        "formula": r"\theta_{t+1} = \theta_t - \eta \nabla_{\theta} \mathcal{L}\big(f(x^{(i:i+B)}; \theta_t), y^{(i:i+B)}\big)",
+        "working_principle": "Each mini-batch provides an unbiased noisy estimate of the true gradient; the noise helps escape sharp local minima and saddle points while vectorizing efficiently on hardware.",
+        "steps": [
+            "Shuffle the training dataset at the start of every epoch.",
+            "Partition into mini-batches of size B (B=1 for pure SGD, B=16..256 for mini-batch SGD).",
+            "Compute forward pass, loss, and backward gradients on the current mini-batch.",
+            "Update parameters immediately and move to the next mini-batch.",
+        ],
+        "practical_example": "Mini-batch SGD (B=32) converges in seconds with mild loss jitter, whereas Batch GD takes only 1 step per epoch.",
+        "advantages": [
+            "Much faster progress per unit time on large datasets.",
+            "Gradient noise acts as implicit regularization helping escape poor local optima.",
+        ],
+        "limitations": [
+            "Noisy updates cause loss curve oscillations around the minimum.",
+            "Requires choosing batch size and often learning rate decay or momentum.",
+        ],
+        "exam_points": [
+            "Pure SGD has batch_size = 1; Batch GD has batch_size = N; Mini-batch has 1 < B < N.",
+            "Shuffling each epoch prevents cyclic bias.",
+            "SGD + Momentum accumulates an exponentially decaying moving average of past gradients.",
+        ],
+        "quiz": [
+            {
+                "question": "What is the main benefit of Mini-Batch SGD over pure Batch Gradient Descent?",
+                "options": [
+                    "Guaranteed zero noise",
+                    "Faster frequent updates and lower memory footprint per step",
+                    "No need for backpropagation",
+                    "Eliminates activation functions",
+                ],
+                "answer_index": 1,
+                "explanation": "Mini-batch SGD updates parameters many times per epoch using vectorized small batches.",
+            },
+            {
+                "question": "Why should training data be shuffled before each epoch in SGD?",
+                "options": [
+                    "To make test accuracy 100%",
+                    "To avoid biased cyclic batch ordering and improve gradient estimates",
+                    "To delete outliers",
+                    "To increase parameter count",
+                ],
+                "answer_index": 1,
+                "explanation": "Shuffling ensures mini-batches remain representative and breaks sample order correlation.",
+            },
+            {
+                "question": "Pure Stochastic Gradient Descent corresponds to a batch size of:",
+                "options": ["1", "32", "N/2", "N"],
+                "answer_index": 0,
+                "explanation": "Pure SGD updates weights after every single training example (B=1).",
+            },
+        ],
+    },
+    {
+        "id": "backprop",
+        "number": 7,
+        "title": "Error Backpropagation",
+        "lab_page": "Training, GD, SGD & Backprop Lab",
+        "definition": "Error Backpropagation is the exact, efficient algorithm for computing the gradient of the loss with respect to every weight and bias by applying the calculus chain rule backward from output to input.",
+        "simple_explanation": "Once the network sees its final mistake, backpropagation passes the error signal backward layer by layer, assigning each weight its exact share of responsibility.",
+        "formula": r"\delta^{(L)} = \nabla_{\mathbf{a}^{(L)}} \mathcal{L} \odot \phi'(\mathbf{z}^{(L)}), \quad \delta^{(l)} = \big((\mathbf{W}^{(l+1)})^T \delta^{(l+1)}\big) \odot \phi'(\mathbf{z}^{(l)}), \quad \frac{\partial \mathcal{L}}{\partial \mathbf{W}^{(l)}} = \delta^{(l)} (\mathbf{a}^{(l-1)})^T",
+        "working_principle": "Dynamic programming reuse of upstream error terms δ^(l) avoids redundant recomputation across layers (reverse-mode automatic differentiation).",
+        "steps": [
+            "Perform forward pass and cache all pre-activations z^(l) and activations a^(l).",
+            "Compute output error delta δ^(L) = dL/dz^(L).",
+            "Propagate backward: δ^(l) = ((W^(l+1))^T δ^(l+1)) * f'(z^(l)).",
+            "Compute parameter gradients: dW^(l) = a^(l-1)^T δ^(l) and db^(l) = sum(δ^(l)).",
+        ],
+        "practical_example": "In our Backpropagation Lab, you can inspect the exact numeric values of z, a, δ, dW, and W_new for a live sample.",
+        "advantages": [
+            "Computes all parameter gradients in O(1) backward pass (same cost as forward pass).",
+            "Exact mathematical derivatives via the chain rule.",
+        ],
+        "limitations": [
+            "Requires storing forward activations in memory.",
+            "Repeated multiplication by W^T and f'(z) can cause vanishing or exploding gradients in deep nets.",
+        ],
+        "exam_points": [
+            "Backpropagation computes gradients; Gradient Descent/Adam uses them to update weights.",
+            "Chain rule factor f'(z^(l)) links activation derivatives directly to gradient flow.",
+            "Softmax + Cross-Entropy simplifies output delta neatly to (y_hat - y).",
+        ],
+        "quiz": [
+            {
+                "question": "Which calculus rule is the mathematical foundation of Error Backpropagation?",
+                "options": ["L'Hopital's Rule", "Chain Rule", "Bayes Rule", "Cramer's Rule"],
+                "answer_index": 1,
+                "explanation": "Backpropagation recursively applies the multivariable chain rule from output to input.",
+            },
+            {
+                "question": "For Softmax output paired with Categorical Cross-Entropy, what is dL/dz^(L)?",
+                "options": ["y_hat - y", "y_hat * y", "log(y_hat)", "0"],
+                "answer_index": 0,
+                "explanation": "The derivative simplifies cleanly to predicted probabilities minus one-hot true labels.",
+            },
+            {
+                "question": "Why must forward pass values (z, a) be cached during training?",
+                "options": [
+                    "For inference speed",
+                    "They are needed to compute f'(z) and a^(l-1)^T dL/dz^(l) in the backward pass",
+                    "To skip validation",
+                    "To sort the dataset",
+                ],
+                "answer_index": 1,
+                "explanation": "Exact gradients depend on the inputs and local derivatives evaluated during the forward pass.",
+            },
+        ],
+    },
+    {
+        "id": "shallow_vs_deep",
+        "number": 8,
+        "title": "Shallow Networks vs Deep Networks",
+        "lab_page": "Shallow vs Deep & Vanishing Gradient Lab",
+        "definition": "Shallow networks have 1–2 hidden layers (often wide), while deep networks stack many hidden layers to build hierarchical feature representations.",
+        "simple_explanation": "A shallow network tries to memorize patterns in one big jump; a deep network builds simple features first (edges/curves) and combines them into complex concepts step by step.",
+        "formula": r"\text{Deep Composition: } f(x) = f^{(L)}(f^{(L-1)}(\dots f^{(1)}(x)))",
+        "working_principle": "Depth provides exponential parameter efficiency for compositional/hierarchical functions compared to exponentially wide shallow networks.",
+        "steps": [
+            "Construct a Shallow Network (e.g., [64]) and a Deep Network (e.g., [16, 16, 16, 16]) with similar total parameters.",
+            "Train both on a complex non-linear problem (e.g., 3-Class Spiral or Concentric Circles).",
+            "Compare training curves, validation accuracy, decision boundaries, and parameter efficiency.",
+        ],
+        "practical_example": "On the 3-Class Spiral dataset, a 4-layer ReLU network bends space cleanly with fewer parameters than a wide 1-layer network.",
+        "advantages": [
+            "Deep networks learn hierarchical abstractions with far fewer total neurons for complex tasks.",
+            "Better generalization on structured/compositional domains.",
+        ],
+        "limitations": [
+            "Harder to optimize without ReLU, proper initialization, BatchNorm, or residual connections.",
+            "Simple linearly separable or tiny tabular datasets may perform better with shallow networks (less overfitting).",
+        ],
+        "exam_points": [
+            "Shallow networks can represent any continuous function in theory, but may need exponentially many neurons.",
+            "Deep networks gain compositional expressivity but introduce optimization challenges (vanishing gradients).",
+        ],
+        "quiz": [
+            {
+                "question": "Why are deep networks often preferred over extremely wide shallow networks on complex data?",
+                "options": [
+                    "They never need activation functions",
+                    "Hierarchical feature composition achieves higher expressivity with fewer parameters",
+                    "They cannot overfit",
+                    "They require no training data",
+                ],
+                "answer_index": 1,
+                "explanation": "Depth reuses low-level features across layers, exponentially reducing neuron count for compositional patterns.",
+            },
+            {
+                "question": "When might a shallow network outperform a 10-layer deep network?",
+                "options": [
+                    "On a small, simple tabular dataset where a deep network easily overfits",
+                    "On 1000-class ImageNet",
+                    "When gradients must travel 50 layers",
+                    "Never",
+                ],
+                "answer_index": 0,
+                "explanation": "Small datasets favor simpler, lower-variance shallow architectures.",
+            },
+            {
+                "question": "What major obstacle historically prevented training very deep Sigmoid networks?",
+                "options": ["Too much accuracy", "Vanishing gradients", "Lack of datasets", "Zero biases"],
+                "answer_index": 1,
+                "explanation": "Repeated Sigmoid derivatives < 0.25 shrink gradients exponentially across depth.",
+            },
+        ],
+    },
+    {
+        "id": "unit_saturation",
+        "number": 9,
+        "title": "Unit Saturation",
+        "lab_page": "Shallow vs Deep & Vanishing Gradient Lab",
+        "definition": "Unit saturation occurs when a neuron's pre-activation |z| falls into the flat asymptotic regions of bounded activations like Sigmoid or Tanh where f'(z) ≈ 0.",
+        "simple_explanation": "When a Sigmoid or Tanh neuron receives a very large positive or negative input, its output flattens out near 0/1 or -1/1, so its slope becomes nearly zero and it stops learning.",
+        "formula": r"|z| \gg 0 \implies \sigma'(z) = \sigma(z)(1-\sigma(z)) \to 0, \quad \tanh'(z) = 1 - \tanh^2(z) \to 0",
+        "working_principle": "Because backpropagation multiplies incoming error by f'(z), saturated units block gradient flow backward to earlier weights.",
+        "steps": [
+            "Initialize weights too large or let weights grow unnormalized so |z| > 4.",
+            "Observe Sigmoid/Tanh outputs clustering near extreme bounds (0/1 or -1/+1).",
+            "Observe local derivative f'(z) dropping below 0.02, stalling weight updates.",
+        ],
+        "practical_example": "At z = 6, σ(6) = 0.9975 and σ'(6) = 0.00247 — less than 1% of the maximum slope!",
+        "advantages": [
+            "Understanding saturation motivates proper weight initialization, Batch Normalization, and ReLU.",
+        ],
+        "limitations": [
+            "Saturated neurons stall learning and waste representational capacity.",
+            "Bounded activations saturate on both positive and negative tails.",
+        ],
+        "exam_points": [
+            "Sigmoid saturates when z << -4 or z >> +4.",
+            "Tanh saturates at ±1 when |z| is large.",
+            "ReLU avoids positive-side saturation because f'(z)=1 for all z > 0.",
+        ],
+        "quiz": [
+            {
+                "question": "At z = 5, what happens to a Sigmoid neuron?",
+                "options": [
+                    "It has maximum gradient 0.25",
+                    "It saturates near 1.0 and its derivative drops close to 0",
+                    "It outputs 5.0",
+                    "It acts like Softmax",
+                ],
+                "answer_index": 1,
+                "explanation": "σ(5) ≈ 0.9933, so σ'(5) ≈ 0.0066 — heavily saturated.",
+            },
+            {
+                "question": "Which technique directly keeps pre-activations near zero-mean unit-variance to prevent saturation?",
+                "options": ["Dropout", "Batch Normalization", "Step Activation", "Larger learning rate"],
+                "answer_index": 1,
+                "explanation": "BatchNorm centers and scales pre-activations before the activation function.",
+            },
+            {
+                "question": "Why does ReLU not saturate for large positive inputs z > 0?",
+                "options": [
+                    "Its output is bounded by 1",
+                    "Its derivative is constantly 1 for all z > 0",
+                    "It divides by batch variance",
+                    "It uses exponentials",
+                ],
+                "answer_index": 1,
+                "explanation": "ReLU is linear for z > 0, maintaining constant unit gradient.",
+            },
+        ],
+    },
+    {
+        "id": "vanishing_gradient",
+        "number": 10,
+        "title": "Vanishing Gradient Problem",
+        "lab_page": "Shallow vs Deep & Vanishing Gradient Lab",
+        "definition": "The Vanishing Gradient Problem occurs in deep networks when gradients shrink exponentially as they backpropagate toward early layers, leaving input-side layers effectively untrained.",
+        "simple_explanation": "Imagine whispering a message down a chain of 10 people where each person speaks at 1/4 volume: by the time it reaches the first person, the message is silent.",
+        "formula": r"\frac{\partial \mathcal{L}}{\partial \mathbf{W}^{(1)}} \propto \prod_{k=2}^{L} (\mathbf{W}^{(k)})^T \operatorname{diag}\big(\phi'(\mathbf{z}^{(k-1)})\big)",
+        "working_principle": "Multiplying L-1 Jacobian factors whose norms are < 1 (such as Sigmoid max derivative 0.25) causes exponential decay (0.25^8 ≈ 1.5e-5).",
+        "steps": [
+            "Build a deep network (e.g. 6–10 layers) with Sigmoid activation.",
+            "Compute one forward + backward pass and record L2 gradient norm ||dW^(l)|| per layer.",
+            "Compare Layer 1 gradient norm vs Layer L gradient norm: Sigmoid decays orders of magnitude, whereas ReLU preserves gradient magnitude.",
+        ],
+        "practical_example": "In an 8-layer Sigmoid MLP, Layer 1's gradient norm is often 1000x–100,000x smaller than Layer 8's, freezing early feature learning.",
+        "advantages": [
+            "Modern fixes (ReLU, He init, BatchNorm, Skip/Residual connections) cleanly solve vanishing gradients.",
+        ],
+        "limitations": [
+            "Severely limits trainable depth for Sigmoid/Tanh feedforward networks.",
+        ],
+        "exam_points": [
+            "Exponential decay happens because repeated factors < 1 multiply across depth.",
+            "Opposite pathology: Exploding Gradients when factors > 1 (fixed via gradient clipping).",
+            "Primary remedies: ReLU/Leaky ReLU, He/Xavier initialization, BatchNorm, ResNet skip connections.",
+        ],
+        "quiz": [
+            {
+                "question": "If an 8-layer Sigmoid network has σ'(z) <= 0.25 at every layer, approximately how much can activation derivatives alone shrink the gradient over 6 layers?",
+                "options": ["0.25 * 6 = 1.5", "(0.25)^6 ≈ 0.00024", "6^0.25", "No shrinkage"],
+                "answer_index": 1,
+                "explanation": "Chain rule multiplies derivatives across layers: 0.25^6 ≈ 2.44e-4.",
+            },
+            {
+                "question": "Which combination BEST mitigates the vanishing gradient problem in an MLP?",
+                "options": [
+                    "Sigmoid + zero initialization",
+                    "ReLU + He initialization + Batch Normalization",
+                    "Step activation + SGD",
+                    "Increasing L2 penalty to 10",
+                ],
+                "answer_index": 1,
+                "explanation": "ReLU preserves gradient 1 for z>0, He init preserves variance, and BatchNorm prevents saturation.",
+            },
+            {
+                "question": "Which layers suffer MOST from vanishing gradients during backpropagation?",
+                "options": [
+                    "Output layer",
+                    "Early layers closest to the input",
+                    "Only bias terms",
+                    "Validation layers",
+                ],
+                "answer_index": 1,
+                "explanation": "Gradients travel backward from output to input, so early layers receive the most attenuated signal.",
+            },
+        ],
+    },
+    {
+        "id": "relu",
+        "number": 11,
+        "title": "ReLU (Rectified Linear Unit)",
+        "lab_page": "Activation Function Lab",
+        "definition": "ReLU is a piecewise linear activation function defined as f(z) = max(0, z), outputting z when positive and 0 otherwise.",
+        "simple_explanation": "ReLU works like a one-way valve: negative signals are blocked (set to 0), while positive signals pass straight through without shrinking.",
+        "formula": r"\text{ReLU}(z) = \max(0, z), \quad \text{LeakyReLU}(z) = \max(\alpha z, z)",
+        "working_principle": "Combines computational simplicity (no exp()), sparse representations (~50% active units), and non-saturating unit gradient for z > 0.",
+        "steps": [
+            "Evaluate z = Wx + b.",
+            "If z > 0, output z and pass gradient 1 during backprop.",
+            "If z <= 0, output 0 (or α*z for Leaky ReLU to avoid dead neurons).",
+        ],
+        "practical_example": "Replacing Sigmoid with ReLU in a 6-layer MLP increases gradient flow to Layer 1 by orders of magnitude and cuts convergence epochs drastically.",
+        "advantages": [
+            "Solves positive-region vanishing gradients.",
+            "Extremely fast hardware computation (simple threshold vs exponentials).",
+            "Induces sparse activations improving efficiency.",
+        ],
+        "limitations": [
+            "Dying ReLU: if a large negative update pushes a neuron's z <= 0 for all samples, its gradient is 0 forever.",
+            "Not zero-centered.",
+        ],
+        "exam_points": [
+            "Dying ReLU occurs when neurons become permanently inactive (z <= 0 for all inputs).",
+            "Leaky ReLU (α=0.01), ELU, and GELU fix dying ReLU by keeping a non-zero negative slope.",
+            "Pair ReLU with He initialization: std = sqrt(2 / n_in).",
+        ],
+        "quiz": [
+            {
+                "question": "What is the 'Dying ReLU' problem?",
+                "options": [
+                    "ReLU outputs infinity",
+                    "A neuron stays stuck at z <= 0 for all inputs, yielding 0 output and 0 gradient permanently",
+                    "ReLU takes too long to compute exp(z)",
+                    "ReLU only works on images",
+                ],
+                "answer_index": 1,
+                "explanation": "Because ReLU'(z)=0 for z<=0, a neuron stuck in the negative region never updates again.",
+            },
+            {
+                "question": "How does Leaky ReLU solve Dying ReLU?",
+                "options": [
+                    "It clips positive values at 1",
+                    "It assigns a small positive slope α (e.g., 0.01) for z <= 0",
+                    "It adds Softmax",
+                    "It removes biases",
+                ],
+                "answer_index": 1,
+                "explanation": "Slope α ensures non-zero gradient even when z < 0.",
+            },
+            {
+                "question": "Why is ReLU computationally faster than Sigmoid/Tanh?",
+                "options": [
+                    "It uses matrix inversion",
+                    "It only requires a max(0, z) comparison instead of exponentials",
+                    "It skips backpropagation",
+                    "It has no parameters",
+                ],
+                "answer_index": 1,
+                "explanation": "A simple comparison threshold avoids expensive exp() evaluations.",
+            },
+        ],
+    },
+    {
+        "id": "hyperparameters",
+        "number": 12,
+        "title": "Hyperparameter Tuning",
+        "lab_page": "Hyperparameter Tuning Lab",
+        "definition": "Hyperparameter tuning is the systematic search for configuration settings (learning rate, depth, width, batch size, optimizer, epochs) that are set before training rather than learned from weights.",
+        "simple_explanation": "Weights are learned automatically by the network; hyperparameters are the control dials YOU set—like step size, team size, and training duration—to get top validation performance.",
+        "formula": r"\lambda^* = \arg\min_{\lambda \in \Lambda} \mathcal{L}_{\text{val}}\big(\mathcal{A}(D_{\text{train}}; \lambda)\big)",
+        "working_principle": "Strategies include Manual Search, Grid Search, Random Search (often better than grid when only a few params matter), and Bayesian Optimization evaluated on a validation split.",
+        "steps": [
+            "Define search space: learning rate (log scale), hidden layers/neurons, batch size, optimizer.",
+            "Train candidate configurations on the training set.",
+            "Measure generalization on the validation set.",
+            "Select the best configuration and evaluate once on the held-out test set.",
+        ],
+        "practical_example": "Testing learning rates [0.001, 0.01, 0.05] and optimizers [SGD, Adam] reveals which combination converges fastest with highest validation accuracy.",
+        "advantages": [
+            "Can dramatically boost accuracy and cut training time.",
+            "Systematic comparison avoids guesswork.",
+        ],
+        "limitations": [
+            "Combinatorial explosion (curse of dimensionality) in Grid Search.",
+            "Risk of overfitting hyperparameters to the validation set if over-searched.",
+        ],
+        "exam_points": [
+            "Parameters (W, b) are learned during training; Hyperparameters (lr, epochs, architecture) are chosen externally.",
+            "Learning rate is typically the single most sensitive hyperparameter.",
+            "Random search explores important dimensions more densely than a fixed grid.",
+        ],
+        "quiz": [
+            {
+                "question": "Which of the following is a LEARNED parameter rather than a hyperparameter?",
+                "options": ["Learning rate", "Batch size", "Connection weight W", "Number of hidden layers"],
+                "answer_index": 2,
+                "explanation": "Weights and biases are learned via gradient updates; the others are hyperparameters.",
+            },
+            {
+                "question": "Which hyperparameter search method typically finds better models faster when only 1-2 hyperparameters strongly affect performance?",
+                "options": ["Random Search", "Exhaustive Grid Search", "Single fixed trial", "Zero search"],
+                "answer_index": 0,
+                "explanation": "Bergstra & Bengio (2012) showed Random Search samples distinct values of important parameters more effectively.",
+            },
+            {
+                "question": "Why should learning rate sweeps usually use logarithmic spacing (e.g. 0.001, 0.01, 0.1)?",
+                "options": [
+                    "Learning rate affects step scale multiplicatively across orders of magnitude",
+                    "Python requires logs",
+                    "Batch size is logarithmic",
+                    "Only positive integers work",
+                ],
+                "answer_index": 0,
+                "explanation": "Optimal learning rates span orders of magnitude (1e-4 to 1e-1).",
+            },
+        ],
+    },
+    {
+        "id": "batch_norm",
+        "number": 13,
+        "title": "Batch Normalization",
+        "lab_page": "BatchNorm, Regularization & Dropout Lab",
+        "definition": "Batch Normalization (Ioffe & Szegedy, 2015) normalizes layer pre-activations across each mini-batch to zero mean and unit variance, then applies learnable scale (γ) and shift (β) parameters.",
+        "simple_explanation": "As earlier layers update their weights, later layers keep receiving shifting input distributions. BatchNorm re-centers and stabilizes each layer's inputs every batch, letting you train much faster.",
+        "formula": r"\hat{z}_i = \frac{z_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{z}_i + \beta",
+        "working_principle": "Standardizes mini-batch statistics during training while updating exponential moving averages of μ and σ² for deterministic inference.",
+        "steps": [
+            "Compute mini-batch mean μ_B and variance σ_B² per feature neuron.",
+            "Normalize: z_hat = (z - μ_B) / sqrt(σ_B² + ε).",
+            "Scale and shift with learnable γ and β so the layer retains full expressive power.",
+            "At inference time, use running mean and running variance instead of batch stats.",
+        ],
+        "practical_example": "In our BatchNorm Lab, pre-activation histograms shrink from wide skewed ranges (e.g. [-8, +12]) into crisp standardized distributions centered at β with spread γ.",
+        "advantages": [
+            "Allows higher learning rates and dramatically faster convergence.",
+            "Reduces sensitivity to weight initialization and mitigates vanishing/exploding gradients.",
+            "Provides mild regularization through mini-batch noise.",
+        ],
+        "limitations": [
+            "Noisy mean/variance estimates when mini-batch size is very small (e.g., B=1 or 2).",
+            "Adds slight computational overhead and distinct train vs inference behavior.",
+        ],
+        "exam_points": [
+            "Learnable parameters in BatchNorm are γ (scale) and β (shift).",
+            "Inference uses running population statistics, not current test sample statistics.",
+            "Reduces Internal Covariate Shift / smooths the optimization landscape.",
+        ],
+        "quiz": [
+            {
+                "question": "What are the two learnable parameters introduced per neuron by Batch Normalization?",
+                "options": ["Mean μ and Variance σ²", "Scale γ and Shift β", "Alpha α and Lambda λ", "Dropout p and LR η"],
+                "answer_index": 1,
+                "explanation": "μ_B and σ_B² are computed from data; γ and β are learned via backpropagation.",
+            },
+            {
+                "question": "During inference (testing on a single sample), what statistics does BatchNorm use?",
+                "options": [
+                    "Variance of that single sample (0)",
+                    "Exponential moving averages (running mean & running variance) tracked during training",
+                    "Random numbers",
+                    "Test label mean",
+                ],
+                "answer_index": 1,
+                "explanation": "Running averages allow deterministic single-sample inference.",
+            },
+            {
+                "question": "Why are γ and β needed after normalizing z_hat to mean 0 and std 1?",
+                "options": [
+                    "To restore full representational capacity if non-zero-mean/unit-var is optimal",
+                    "To delete weights",
+                    "To compute Softmax",
+                    "To prevent matrix multiplication",
+                ],
+                "answer_index": 0,
+                "explanation": "Without γ and β, forcing inputs into [-1, 1] could restrict sigmoid/tanh to only their linear center.",
+            },
+        ],
+    },
+    {
+        "id": "regularization",
+        "number": 14,
+        "title": "Regularization (L1 & L2)",
+        "lab_page": "BatchNorm, Regularization & Dropout Lab",
+        "definition": "Weight regularization adds a penalty term proportional to weight magnitudes to the loss function to discourage overly complex, high-variance models.",
+        "simple_explanation": "Regularization acts like a budget on weight sizes: L2 (Ridge) shrinks all weights smoothly toward small values; L1 (Lasso) pushes unimportant weights all the way to zero.",
+        "formula": r"\mathcal{J}_{L1} = \mathcal{L} + \lambda \sum |w_{ij}|, \quad \mathcal{J}_{L2} = \mathcal{L} + \frac{\lambda}{2} \sum w_{ij}^2",
+        "working_principle": "Penalizing large weights flattens sharp decision boundaries, reducing model variance and overfitting on noisy training samples.",
+        "steps": [
+            "Choose regularization type (L1, L2, or ElasticNet L1+L2) and strength λ.",
+            "Add penalty term to the loss function.",
+            "Backprop adds λ*sign(W) for L1 or λ*W (weight decay) for L2 to weight gradients.",
+            "Compare weight histograms and train-vs-validation gap against λ=0.",
+        ],
+        "practical_example": "Setting L2 λ=0.01 on a noisy moons dataset smooths jagged decision pockets and improves validation accuracy.",
+        "advantages": [
+            "Reduces overfitting and improves out-of-sample generalization.",
+            "L1 induces sparse weights performing implicit feature selection.",
+        ],
+        "limitations": [
+            "Too large λ causes underfitting (high bias, weights collapse near zero).",
+            "Introduces hyperparameter λ to tune.",
+        ],
+        "exam_points": [
+            "L2 regularization is also called Weight Decay or Ridge penalty.",
+            "L1 regularization promotes sparsity (many exact-zero weights).",
+            "Usually biases b are NOT regularized, only weights W.",
+        ],
+        "quiz": [
+            {
+                "question": "Which regularization penalty encourages sparse models by driving many weights to exactly zero?",
+                "options": ["L1 (Lasso)", "L2 (Ridge)", "BatchNorm", "Momentum"],
+                "answer_index": 0,
+                "explanation": "L1's constant gradient magnitude ±λ pushes small weights all the way to 0.",
+            },
+            {
+                "question": "What happens if the L2 regularization coefficient λ is set excessively large (e.g., λ = 10.0)?",
+                "options": [
+                    "Severe overfitting",
+                    "Severe underfitting because weights shrink near zero",
+                    "Zero training loss",
+                    "Exploding gradients",
+                ],
+                "answer_index": 1,
+                "explanation": "Dominating the loss with weight penalty forces W -> 0, destroying model capacity.",
+            },
+            {
+                "question": "In L2 regularization, what extra term is added to the gradient dL/dW?",
+                "options": ["λ * W", "λ / W", "W^2", "0"],
+                "answer_index": 0,
+                "explanation": "Derivative of (λ/2) W² with respect to W is λ * W.",
+            },
+        ],
+    },
+    {
+        "id": "dropout",
+        "number": 15,
+        "title": "Dropout",
+        "lab_page": "BatchNorm, Regularization & Dropout Lab",
+        "definition": "Dropout (Srivastava et al., 2014) is a stochastic regularization technique that randomly sets a fraction p of hidden neuron activations to zero during each training step.",
+        "simple_explanation": "Imagine a sports team practicing with random players sitting out each drill: teammates cannot rely on one superstar and everyone learns to contribute robustly. At game time (inference), everyone plays!",
+        "formula": r"\tilde{\mathbf{a}}^{(l)} = \frac{1}{1-p} \left(\mathbf{m}^{(l)} \odot \mathbf{a}^{(l)}\right), \quad m_j^{(l)} \sim \text{Bernoulli}(1-p) \text{ (training only)}",
+        "working_principle": "Prevents co-adaptation of neurons and approximates training an exponential ensemble of thinned sub-networks. Inverted dropout divides surviving activations by (1-p) during training so no scaling is needed at inference.",
+        "steps": [
+            "During each training mini-batch, sample random binary mask m ~ Bernoulli(1 - p).",
+            "Multiply hidden activations by m / (1 - p) (inverted dropout) and backprop only through active neurons.",
+            "During evaluation/inference, disable dropout completely (p = 0, full network active).",
+        ],
+        "practical_example": "With p=0.3 on a dense hidden layer, ~30% of neurons are masked each batch while inference uses 100% of neurons, shrinking the train-validation accuracy gap.",
+        "advantages": [
+            "Strongly prevents neuron co-adaptation and overfitting in dense layers.",
+            "Cheap approximate model averaging (ensembling).",
+        ],
+        "limitations": [
+            "Slows down training convergence (requires more epochs).",
+            "Must NOT remain active during inference (unless intentionally estimating Monte Carlo Dropout uncertainty).",
+        ],
+        "exam_points": [
+            "Dropout MUST be disabled during inference/testing.",
+            "Inverted dropout scales training activations by 1/(1-p) to preserve expected magnitude.",
+            "Typical hidden layer dropout rates are 0.2 to 0.5.",
+        ],
+        "quiz": [
+            {
+                "question": "What must happen to Dropout during inference (model testing/deployment)?",
+                "options": [
+                    "Dropout rate is doubled",
+                    "Dropout is disabled so all neurons remain active",
+                    "Weights are set to 0",
+                    "Only input neurons are dropped",
+                ],
+                "answer_index": 1,
+                "explanation": "Standard inference uses the full deterministic network with Dropout turned off.",
+            },
+            {
+                "question": "Why does Inverted Dropout divide surviving activations by (1 - p) during training?",
+                "options": [
+                    "To keep the expected activation sum invariant between training and inference",
+                    "To create vanishing gradients",
+                    "To convert ReLU to Sigmoid",
+                    "To reduce batch size",
+                ],
+                "answer_index": 0,
+                "explanation": "Scaling by 1/(1-p) ensures E[a_tilde] = a, avoiding extra multiplication at test time.",
+            },
+            {
+                "question": "Dropout primarily prevents what phenomenon among hidden neurons?",
+                "options": ["Linear separability", "Feature co-adaptation", "Data normalization", "Soft labeling"],
+                "answer_index": 1,
+                "explanation": "Random masking forces neurons to learn robust independent features rather than relying on fragile co-adaptations.",
+            },
+        ],
+    },
+]
+
+
+def get_topic_by_id(topic_id: str) -> Dict[str, Any] | None:
+    for t in UNIT_V_TOPICS:
+        if t["id"] == topic_id:
+            return t
+    return None

@@ -1,0 +1,1 @@
+"""NeuroLab interactive visualization components."""

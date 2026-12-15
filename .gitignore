@@ -4,12 +4,15 @@ __pycache__/
 venv/
 .env
 .streamlit/secrets.toml
+.pytest_cache/
 
 *.h5
 *.keras
 *.pt
 *.pth
 *.onnx
+data/*.db
 
 datasets/*
 !datasets/sample_data/
+!datasets/sample_data/**
