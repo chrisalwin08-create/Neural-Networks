@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.streamlit/secrets.toml
+
+*.h5
+*.keras
+*.pt
+*.pth
+*.onnx
+
+datasets/*
+!datasets/sample_data/
